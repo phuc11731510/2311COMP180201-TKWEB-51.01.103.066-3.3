@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ứng dụng Quản lý sản phẩm (≤200 dòng)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 12px}
+    h1{font-size:20px;margin:0 0 12px}
+    .row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+    input[type=text]{flex:1;min-width:220px;padding:8px 10px;border:1px solid #ccc;border-radius:8px}
+    button{padding:8px 12px;border:0;border-radius:8px;cursor:pointer}
+    button.primary{background:#2563eb;color:#fff}
+    button.warn{background:#ef4444;color:#fff}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left}
+    th:nth-child(1),td:nth-child(1){width:64px;text-align:center}
+    .muted{color:#666;font-size:12px}
+    .badge{background:#111;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px}
+    @media (prefers-color-scheme:dark){
+      body{background:#0b0b0b;color:#ddd}
+      input[type=text]{background:#111;color:#eee;border-color:#333}
+      table{border-color:#333}
+      th,td{border-bottom-color:#222}
+    }
+  </style>
+</head>
+<body>
+  <h1>3.3 Ứng dụng Quản lý sản phẩm</h1>
+  <div class="row" aria-label="Add or Edit">
+    <input id="name" type="text" placeholder="Tên sản phẩm...">
+    <button id="btnAdd" class="primary" title="Thêm sản phẩm">Thêm</button>
+    <button id="btnSave" class="primary" style="display:none" title="Lưu tên đã sửa">Lưu</button>
+    <button id="btnCancel" style="display:none" title="Huỷ sửa">Huỷ</button>
+    <span class="muted">Nháy vào tên để sửa nhanh.</span>
+  </div>
+  <div class="row"><span>Tổng số: <span id="count" class="badge">0</span> products</span></div>
+  <table aria-label="Danh sách sản phẩm">
+    <thead><tr><th>STT</th><th>Product Name</th><th>Actions</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+<script>
+  const products = [
+    "Sony Xperia","Samsung Galaxy","Nokia 6","Xiaomi Redmi Note 4",
+    "Apple iPhone 6S","Xiaomi Mi 5s Plus","Apple iPhone 8 Plus",
+    "Fujitsu F-04E","Oppo A71"
+  ];
+  let editIndex = -1;
+  const $ = s => document.querySelector(s);
+  const nameInput = $("#name"), tbody = $("#tbody"), count=$("#count"),
+        btnAdd=$("#btnAdd"), btnSave=$("#btnSave"), btnCancel=$("#btnCancel");
+  function render(){
+    tbody.innerHTML = products.map((p,i)=>`<tr>
+      <td>${i+1}</td>
+      <td><span class="pname" data-i="${i}" style="cursor:pointer">${escapeHtml(p)}</span></td>
+      <td>
+        <button class="primary edit" data-i="${i}">Edit</button>
+        <button class="warn del" data-i="${i}">Delete</button>
+      </td>
+    </tr>`).join("");
+    count.textContent = products.length;
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));}
+  btnAdd.addEventListener("click", ()=>{
+    const v = nameInput.value.trim();
+    if(!v){alert("Nhập tên sản phẩm!");return;}
+    products.push(v);
+    nameInput.value="";
+    render();
+    alert("Đã thêm.");
+  });
+  function startEdit(i){
+    editIndex = i;
+    nameInput.value = products[i];
+    btnAdd.style.display="none";
+    btnSave.style.display="inline-block";
+    btnCancel.style.display="inline-block";
+    nameInput.focus();
+  }
+  btnSave.addEventListener("click", ()=>{
+    const v = nameInput.value.trim();
+    if(editIndex<0){return;}
+    if(!v){alert("Tên không được rỗng!");return;}
+    products[editIndex]=v;
+    stopEdit();
+    render();
+    alert("Đã sửa.");
+  });
+  btnCancel.addEventListener("click", stopEdit);
+  function stopEdit(){
+    editIndex=-1; nameInput.value="";
+    btnAdd.style.display="inline-block";
+    btnSave.style.display="none";
+    btnCancel.style.display="none";
+  }
+  tbody.addEventListener("click", (e)=>{
+    const i = e.target.dataset.i|0;
+    if(e.target.classList.contains("edit")){ startEdit(i); }
+    else if(e.target.classList.contains("del")){
+      if(confirm("Xoá sản phẩm này?")){ products.splice(i,1); render(); }
+    }
+    else if(e.target.classList.contains("pname")){ startEdit(i); }
+  });
+  render();
+</script>
+</body>
+</html>
